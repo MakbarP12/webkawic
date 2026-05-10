@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Dashboard - {{ $siteSettings['app_name'] ?? config('app.name', 'GamerStore') }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.7.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <style>
+        /* Dynamic CSS Variables from Admin Panel */
+        {!! $siteCssVars ?? '' !!}
+        
+        body { background-color: var(--bg-color, #0b0e14); }
+        .gamer-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .gamer-card:hover {
+            border-color: #d4af37;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200">
+
+    <!-- Navbar -->
+    <div class="navbar bg-base-100/50 backdrop-blur-md sticky top-0 z-50 border-b border-white/10 px-8">
+        <div class="flex-1">
+            <a href="{{ route('home') }}" class="text-2xl font-black tracking-tighter italic" style="color: var(--primary-color, #d4af37)">{{ strtoupper(explode(' ', $siteSettings['app_name'] ?? 'GAMER STORE')[0] ?? 'GAMER') }}<span class="text-white">{{ strtoupper(explode(' ', $siteSettings['app_name'] ?? 'GAMER STORE')[1] ?? 'STORE') }}</span></a>
+        </div>
+        <div class="flex-none gap-2 md:gap-4">
+            <a href="{{ route('home') }}" class="btn btn-ghost btn-sm md:btn-md">Beranda</a>
+            <a href="{{ route('dashboard') }}" class="btn btn-ghost btn-sm md:btn-md font-semibold text-indigo-400">Dashboard</a>
+            <a href="{{ route('profile') }}" class="btn btn-ghost btn-sm md:btn-md">Profil</a>
+            <a href="{{ route('chat.index') }}" class="btn btn-ghost btn-sm md:btn-md relative">
+                Chat
+                @if(($unreadChats ?? 0) > 0)
+                    <span class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{{ $unreadChats }}</span>
+                @endif
+            </a>
+            <form method="POST" action="{{ route('logout') }}" class="inline">
+                @csrf
+                <button type="submit" class="btn btn-ghost btn-sm md:btn-md">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8 md:py-12">
+        <!-- Welcome Section -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-8 md:mb-12" data-aos="fade-up">
+            <div>
+                <h1 class="text-3xl md:text-5xl font-extrabold mb-2 bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-500">
+                    Selamat Datang, {{ Auth::user()->name }}!
+                </h1>
+                <p class="text-gray-400">Kelola akun dan pesanan Anda di sini.</p>
+            </div>
+            <!-- Quick Actions -->
+            <div class="flex gap-3 mt-4 md:mt-0">
+                <a href="{{ route('profile') }}" class="btn btn-sm md:btn-md bg-indigo-600/20 border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/30">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    Profil
+                </a>
+                <a href="{{ route('chat.index') }}" class="btn btn-sm md:btn-md bg-cyan-600/20 border-cyan-500/30 text-cyan-300 hover:bg-cyan-600/30 relative">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    Live Chat
+                    @if(($unreadChats ?? 0) > 0)
+                        <span class="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center animate-pulse">{{ $unreadChats }}</span>
+                    @endif
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8 md:mb-12">
+            <div class="gamer-card rounded-2xl p-4 md:p-6" data-aos="fade-up" data-aos-delay="0">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-xs md:text-sm uppercase tracking-wide mb-2">Total Pesanan</p>
+                        <p class="text-2xl md:text-3xl font-black text-white">{{ $stats['total_orders'] ?? 0 }}</p>
+                    </div>
+                    <div class="w-10 h-10 md:w-14 md:h-14 bg-indigo-600/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 md:w-7 md:h-7 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gamer-card rounded-2xl p-4 md:p-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-xs md:text-sm uppercase tracking-wide mb-2">Pesanan Selesai</p>
+                        <p class="text-2xl md:text-3xl font-black text-green-400">{{ $stats['completed_orders'] ?? 0 }}</p>
+                    </div>
+                    <div class="w-10 h-10 md:w-14 md:h-14 bg-green-600/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 md:w-7 md:h-7 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gamer-card rounded-2xl p-4 md:p-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-xs md:text-sm uppercase tracking-wide mb-2">Pending</p>
+                        <p class="text-2xl md:text-3xl font-black text-yellow-400">{{ $stats['pending_orders'] ?? 0 }}</p>
+                    </div>
+                    <div class="w-10 h-10 md:w-14 md:h-14 bg-yellow-600/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 md:w-7 md:h-7 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gamer-card rounded-2xl p-4 md:p-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-xs md:text-sm uppercase tracking-wide mb-2">Pengeluaran</p>
+                        <p class="text-lg md:text-2xl font-black text-purple-400">Rp {{ number_format($stats['total_spent'] ?? 0, 0, ',', '.') }}</p>
+                    </div>
+                    <div class="w-10 h-10 md:w-14 md:h-14 bg-purple-600/20 rounded-xl flex items-center justify-center">
+                        <svg class="w-5 h-5 md:w-7 md:h-7 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders Section -->
+        <div class="gamer-card rounded-2xl p-8" data-aos="fade-up">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-white">Pesanan Terbaru</h2>
+                <a href="{{ route('home') }}" class="text-indigo-400 hover:text-indigo-300 text-sm font-semibold">Belanja Lagi &rarr;</a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-white/10">
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Kode Pesanan</th>
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Produk</th>
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Total</th>
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Status</th>
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Pengiriman</th>
+                            <th class="text-left py-4 px-4 text-gray-400 font-semibold">Tanggal</th>
+                            <th class="text-center py-4 px-4 text-gray-400 font-semibold">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($transactions as $trx)
+                        <tr class="border-b border-white/5 hover:bg-white/5 transition">
+                            <td class="py-4 px-4 font-mono text-indigo-400 text-xs">{{ $trx->transaction_code }}</td>
+                            <td class="py-4 px-4 text-white">{{ $trx->product?->title ?? '-' }}</td>
+                            <td class="py-4 px-4 text-white font-semibold">Rp {{ number_format($trx->amount, 0, ',', '.') }}</td>
+                            <td class="py-4 px-4">
+                                @switch($trx->status)
+                                    @case('paid')
+                                        <span class="badge badge-sm bg-green-600/20 text-green-400 border-green-600/30">Dibayar</span>
+                                        @break
+                                    @case('pending')
+                                        <span class="badge badge-sm bg-yellow-600/20 text-yellow-400 border-yellow-600/30">Menunggu</span>
+                                        @break
+                                    @case('failed')
+                                    @case('expired')
+                                        <span class="badge badge-sm bg-red-600/20 text-red-400 border-red-600/30">{{ ucfirst($trx->status) }}</span>
+                                        @break
+                                    @default
+                                        <span class="badge badge-sm bg-gray-600/20 text-gray-400 border-gray-600/30">{{ ucfirst($trx->status) }}</span>
+                                @endswitch
+                            </td>
+                            <td class="py-4 px-4">
+                                @if($trx->delivery_status === 'delivered')
+                                    <span class="text-green-400 text-xs font-semibold">Terkirim</span>
+                                @elseif($trx->delivery_status === 'processing')
+                                    <span class="text-yellow-400 text-xs font-semibold">Proses</span>
+                                @else
+                                    <span class="text-gray-500 text-xs">{{ ucfirst($trx->delivery_status ?? '-') }}</span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-4 text-gray-400">{{ $trx->created_at->format('d M Y H:i') }}</td>
+                            <td class="py-4 px-4 text-center">
+                                <a href="{{ route('transaction.show', $trx) }}" class="text-indigo-400 hover:text-indigo-300 text-xs font-semibold">Detail</a>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr class="border-b border-white/5">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
+                                <svg class="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                </svg>
+                                Belum ada pesanan. Mulai berbelanja <a href="{{ route('home') }}" class="text-indigo-400 hover:text-indigo-300 underline">di sini</a>.
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 mt-20 py-8 px-4">
+        <div class="container mx-auto text-center">
+            <p class="text-gray-500 text-sm">&copy; {{ date('Y') }} {{ $siteSettings['app_name'] ?? config('app.name', 'GamerStore') }} - {{ $siteSettings['footer_text'] ?? 'Marketplace Akun Terpercaya' }}</p>
+        </div>
+    </footer>
+
+    <script>
+        AOS.init({ duration: 800, once: true, offset: 50 });
+        gsap.from(".gamer-card", { opacity: 0, y: 20, duration: 0.6, stagger: 0.1, ease: "power3.out" });
+    </script>
+</body>
+</html>

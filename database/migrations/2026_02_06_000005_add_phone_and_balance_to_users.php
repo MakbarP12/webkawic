@@ -1,0 +1,31 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('phone', 20)->nullable()->after('email');
+            $table->decimal('balance', 15, 2)->default(0)->after('role');
+        });
+
+        // Tambah kolom voucher_code dan discount di transactions
+        Schema::table('transactions', function (Blueprint $table) {
+            $table->string('voucher_code')->nullable()->after('notes');
+            $table->decimal('discount_amount', 15, 2)->default(0)->after('voucher_code');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn(['phone', 'balance']);
+        });
+        Schema::table('transactions', function (Blueprint $table) {
+            $table->dropColumn(['voucher_code', 'discount_amount']);
+        });
+    }
+};

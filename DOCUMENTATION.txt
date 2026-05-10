@@ -1,0 +1,385 @@
+================================================================================
+                         DOKUMENTASI PROYEK
+                       WebAkunKucur / Peblet Pay
+              Marketplace Akun Game Premium - Laravel 12
+================================================================================
+
+================================================================================
+ 1. DESKRIPSI PROJECT
+================================================================================
+
+WebAkunKucur (Peblet Pay) adalah website marketplace untuk jual-beli akun game 
+premium berbasis Laravel 12. Website ini memiliki fitur pengiriman akun otomatis 
+setelah pembayaran berhasil, panel admin lengkap, live chat, voucher, dan laporan
+penjualan.
+
+Teknologi Utama:
+- PHP 8.2+
+- Laravel 12.50.0
+- Livewire 4.x + Flux UI
+- Tailwind CSS 4.x + DaisyUI 4.7.2
+- MySQL / MariaDB
+- Vite (build tool)
+- GSAP & AOS (animasi)
+- Swiper.js (banner slider)
+
+================================================================================
+ 2. STRUKTUR FOLDER UTAMA
+================================================================================
+
+webakunkucur/
+├── app/
+│   ├── Console/Commands/        → Artisan commands (admin:create, chats:auto-close)
+│   ├── Http/Controllers/        → Controller utama (publik + auth)
+│   │   └── Admin/               → Controller panel admin
+│   ├── Models/                  → Eloquent Models
+│   ├── Notifications/           → Email & DB notifications
+│   ├── Services/                → Business logic services
+│   └── Providers/               → Service providers
+├── config/                      → Konfigurasi Laravel + services pihak ketiga
+├── database/migrations/         → Migration database (17 file)
+├── resources/views/             → Template Blade
+│   ├── partials/                → Komponen reusable (navbar, dll)
+│   ├── pages/                   → Halaman user & admin
+│   ├── layouts/                 → Layout admin & app
+│   └── welcome.blade.php       → Homepage utama
+├── routes/web.php               → Semua route definisi
+├── public/                      → Asset publik & entry point
+├── storage/                     → Upload file, logs, cache
+└── .env                         → Konfigurasi environment
+
+================================================================================
+ 3. FITUR LENGKAP
+================================================================================
+
+--- FRONTEND (USER) ---
+
+[1] Homepage (welcome.blade.php)
+    - Banner slider dinamis (Swiper.js)
+    - Flash Sale section
+    - Top Transaksi (produk terlaris berdasarkan data real)
+    - Katalog produk dengan filter kategori
+    - Search bar (desktop & mobile)
+    - Responsive design (mobile-first)
+    - PWA install prompt
+
+[2] Product Detail (product-detail.blade.php)
+    - Gallery gambar produk (thumbnail + zoom)
+    - Informasi produk lengkap (harga, stok, kategori, deskripsi)
+    - Tombol "Beli Sekarang" → checkout
+
+[3] Checkout (checkout.blade.php)
+    - Pilih metode pembayaran (Tripay gateway / QRIS Static)
+    - Input voucher diskon
+    - Summary harga + biaya payment
+
+[4] Dashboard User (pages/dashboard/index.blade.php)
+    - Statistik pembelian (total order, selesai, menunggu)
+    - Tabel pesanan terbaru
+    - Card view pesanan (mobile)
+    - Quick action buttons
+
+[5] Profil User (pages/profile/index.blade.php)
+    - Edit nama, email, telepon
+    - Ubah password
+    - Riwayat pembelian lengkap
+
+[6] Live Chat (pages/chat/index.blade.php)
+    - Chat real-time dengan admin
+    - Auto-refresh pesan
+
+[7] Detail Transaksi (transaction-detail.blade.php & transactions/show.blade.php)
+    - Status pembayaran & pengiriman
+    - Upload bukti QRIS
+    - Tampilkan data akun yang sudah dikirim (email, password, info tambahan)
+
+--- ADMIN PANEL ---
+
+[8] Dashboard Admin (pages/admin/dashboard/index.blade.php)
+    - Statistik: total produk, transaksi, pendapatan, user
+    - Grafik penjualan
+    - Transaksi terbaru
+    - Responsive sidebar + hamburger menu (mobile)
+
+[9] Manajemen Produk (admin/products/)
+    - CRUD produk (create, read, update, delete)
+    - Upload multiple gambar produk
+    - Input data akun (email, password, info tambahan) saat membuat produk
+    - Stok otomatis berdasarkan jumlah akun tersedia
+
+[10] Manajemen Kategori (admin/categories/)
+     - CRUD kategori dengan emoji icon
+
+[11] Manajemen Transaksi (admin/transactions/)
+     - Lihat semua transaksi
+     - Konfirmasi pembayaran QRIS manual
+     - Tolak pembayaran
+     - Kirim akun otomatis (retry delivery)
+     - Kirim akun manual (input email/password)
+     - Badge status pembayaran & pengiriman
+
+[12] Manajemen Voucher (admin/vouchers/)
+     - CRUD voucher diskon
+     - Generate batch voucher
+     - Tipe: persentase / nominal
+     - Batas penggunaan & tanggal expired
+
+[13] Laporan Penjualan (admin/reports/)
+     - Filter berdasarkan periode
+     - Export laporan
+
+[14] Live Chat Admin (admin/chats/)
+     - Lihat semua percakapan user
+     - Balas pesan
+     - Tutup percakapan
+
+[15] WhatsApp Gateway (admin/whatsapp/)
+     - Log pengiriman WhatsApp
+     - Kirim pesan manual
+     - Test koneksi
+     - Provider: Fonnte, Wablas, Woowa, StarSender
+
+[16] Pengaturan Website / CMS (admin/settings/)
+     - Nama aplikasi, tagline, logo, favicon
+     - Warna tema (primary, secondary, accent, background)
+     - Banner slider management
+     - Pengaturan footer (tagline, kontak, alamat, versi)
+     - Produk per halaman
+     - Toggle flash sale & banner
+
+[17] Manajemen Banner (admin/banners/)
+     - CRUD banner slider
+     - Reorder banner
+     - Support title, subtitle, button text, link URL
+
+--- SISTEM PEMBAYARAN ---
+
+[18] Tripay Payment Gateway
+     - Integrasi QRIS, Virtual Account, E-Wallet, dll
+     - Webhook otomatis (auto-confirm)
+     - Kode unik untuk anti-duplikat
+
+[19] QRIS Static (Cashify)
+     - QR Code statis
+     - Upload bukti bayar oleh user
+     - Konfirmasi manual oleh admin
+     - Webhook auto-confirm dari Cashify
+
+--- SISTEM PENGIRIMAN AKUN ---
+
+[20] Automated Delivery Service
+     - Pengiriman otomatis setelah pembayaran dikonfirmasi
+     - Lock database (lockForUpdate) mencegah double-delivery
+     - Idempotency check
+     - Fallback ke manual delivery jika stok habis
+     - Retry delivery untuk transaksi stuck
+     - Notifikasi email & WhatsApp ke pembeli
+     - Sinkronisasi stok otomatis
+
+================================================================================
+ 4. DAFTAR ROUTE
+================================================================================
+
+--- PUBLIC ---
+GET  /                                → Homepage
+GET  /product/{slug}                  → Detail produk
+
+--- AUTH (GUEST) ---
+GET  /login                           → Halaman login
+GET  /register                        → Halaman register
+GET  /auth/google                     → Google OAuth redirect
+GET  /auth/google/callback            → Google OAuth callback
+
+--- AUTH (USER) ---
+POST /logout                          → Logout
+GET  /dashboard                       → Dashboard user
+GET  /orders                          → Daftar pesanan
+GET  /checkout/{slug}                 → Halaman checkout
+POST /checkout/{slug}                 → Proses checkout
+GET  /transaction/callback            → Callback payment
+GET  /transaction/{id}                → Detail transaksi
+POST /transaction/{id}/upload-proof   → Upload bukti QRIS
+GET  /profile                         → Halaman profil
+PUT  /profile                         → Update profil
+PUT  /profile/password                → Ubah password
+GET  /chat                            → Live chat
+POST /chat                            → Kirim pesan chat
+GET  /chat/messages                   → Get pesan (AJAX)
+POST /voucher/validate                → Validasi voucher (AJAX)
+
+--- ADMIN ---
+GET  /admin/dashboard                 → Dashboard admin
+     /admin/categories                → CRUD kategori (resource)
+     /admin/products                  → CRUD produk (resource)
+POST /admin/products/{id}/images      → Upload gambar produk
+DEL  /admin/products/images/{id}      → Hapus gambar produk
+POST /admin/products/{id}/accounts    → Tambah data akun
+DEL  /admin/accounts/{id}             → Hapus data akun
+GET  /admin/transactions              → Daftar transaksi
+GET  /admin/transactions/{id}         → Detail transaksi
+POST /admin/transactions/{id}/deliver → Kirim akun manual
+POST /admin/transactions/{id}/confirm → Konfirmasi bayar
+POST /admin/transactions/{id}/reject  → Tolak bayar
+POST /admin/transactions/{id}/retry-delivery → Retry kirim otomatis
+     /admin/vouchers                  → CRUD voucher (resource)
+POST /admin/vouchers/generate-batch   → Generate batch voucher
+GET  /admin/reports                   → Laporan penjualan
+GET  /admin/reports/export            → Export laporan
+GET  /admin/whatsapp                  → Log WhatsApp
+POST /admin/whatsapp/send             → Kirim WA
+POST /admin/whatsapp/test             → Test WA
+GET  /admin/chats                     → Daftar chat
+GET  /admin/chats/{user}              → Chat dengan user
+POST /admin/chats/{user}/reply        → Balas chat
+POST /admin/chats/{user}/close        → Tutup chat
+GET  /admin/chats/{user}/messages     → Get pesan (AJAX)
+GET  /admin/settings                  → Halaman pengaturan
+POST /admin/settings                  → Simpan pengaturan
+POST /admin/settings/delete-image     → Hapus gambar setting
+     /admin/banners                   → CRUD banner (resource)
+POST /admin/banners/reorder           → Reorder banner
+
+--- WEBHOOK (No CSRF) ---
+POST /webhook/tripay                  → Webhook Tripay
+POST /webhook/cashify                 → Webhook Cashify
+
+================================================================================
+ 5. MODEL DATABASE
+================================================================================
+
+User          → id, name, email, password, role (user/admin), phone, balance,
+                google_id, profile_photo, chat_status
+Product       → id, title, slug, description, category_id, price, stock,
+                discount_price, is_flash_sale
+Category      → id, name, slug, icon
+AccountData   → id, product_id, transaction_id, email, password, additional_info,
+                is_sold
+ProductImage  → id, product_id, image_path, is_primary
+Transaction   → id, user_id, product_id, transaction_code, amount, grand_total,
+                status, delivery_status, payment_method, payment_channel,
+                qris_proof, paid_at, confirmed_at, confirmed_by, notes, metadata
+Voucher       → id, code, type (percentage/fixed), value, max_uses, used_count,
+                min_purchase, expires_at
+VoucherUsage  → id, voucher_id, user_id, transaction_id
+WebConfig     → id, key, value, type (text/image/color)
+Banner        → id, title, subtitle, image_path, link_url, button_text, order, active
+Message       → id, user_id, sender_type (user/admin), message
+WhatsappLog   → id, phone, message, status, provider
+ApiToken      → id, name, token, abilities
+VendorProduct → id, vendor_code, title, price, category
+PaymentMutation → id, type, amount, reference
+SyncLog       → id, type, status, message
+
+Status Transaksi: pending, paid, failed, expired, refunded
+Status Pengiriman: pending, auto_delivered, manual_processing, completed,
+                   manual_delivered, delivered
+
+================================================================================
+ 6. SERVICES
+================================================================================
+
+AutomatedDeliveryService
+  - processDelivery()       → Kirim akun otomatis (lockForUpdate + idempotency)
+  - deliverAutomatically()  → Assign akun ke transaksi
+  - requireManualDelivery() → Tandai butuh kirim manual
+  - manualDelivery()        → Admin kirim akun manual
+
+MutationService            → Deteksi mutasi pembayaran (OVO/GoPay)
+ProductSyncService         → Sinkronisasi produk dari vendor
+SalesReportService         → Generate laporan penjualan
+SiteSettingsService        → Cache & serve pengaturan website
+WhatsappService            → Kirim notifikasi WhatsApp
+VoucherService             → Validasi & redeem voucher
+
+================================================================================
+ 7. ARTISAN COMMANDS
+================================================================================
+
+php artisan admin:create              → Buat akun admin baru
+  Options: --email, --password, --name
+
+php artisan chats:auto-close          → Otomatis hapus chat tanpa aktivitas
+
+================================================================================
+ 8. KONFIGURASI .ENV
+================================================================================
+
+# Database
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=webakunkucur
+DB_USERNAME=root
+DB_PASSWORD=
+
+# Queue & Cache (wajib database)
+QUEUE_CONNECTION=database
+CACHE_STORE=database
+SESSION_DRIVER=database
+
+# Tripay Payment Gateway
+TRIPAY_API_KEY=your_tripay_api_key
+TRIPAY_PRIVATE_KEY=your_tripay_private_key
+TRIPAY_MERCHANT_CODE=your_merchant_code
+TRIPAY_IS_PRODUCTION=false
+
+# Google OAuth (opsional)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://yourdomain.com/auth/google/callback
+
+# Mail SMTP
+MAIL_MAILER=smtp
+MAIL_HOST=your_smtp_host
+MAIL_PORT=587
+MAIL_USERNAME=your_email
+MAIL_PASSWORD=your_password
+MAIL_ENCRYPTION=tls
+
+# WhatsApp Gateway (opsional)
+WHATSAPP_PROVIDER=fonnte
+WHATSAPP_API_KEY=your_api_key
+WHATSAPP_SENDER=6281234567890
+WA_ADMIN_PHONE=6281234567890
+WHATSAPP_ENABLED=false
+
+# Vendor Sync (opsional)
+VENDOR_PROVIDER=digiflazz
+VENDOR_API_KEY=your_vendor_key
+VENDOR_USERNAME=your_username
+VENDOR_MARKUP_PERCENT=10
+VENDOR_AUTO_SYNC=false
+
+================================================================================
+ 9. CATATAN TEKNIS
+================================================================================
+
+- Semua notifikasi (AccountDelivered, ManualDeliveryRequired, OrderProcessing)
+  menggunakan ShouldQueue → membutuhkan tabel `jobs` dan `notifications`.
+  Pastikan sudah menjalankan migration.
+
+- Notifikasi dibungkus try/catch di AutomatedDeliveryService supaya
+  kegagalan notifikasi TIDAK membatalkan pengiriman akun (operasi kritis).
+
+- Navbar menggunakan partial terpusat: resources/views/partials/navbar.blade.php
+  Diinclude di semua halaman user.
+
+- Tema warna dikelola via CSS variables dari pengaturan admin
+  (primary_color, secondary_color, accent_color, background_color).
+
+- Stok produk otomatis tersinkronisasi berdasarkan jumlah AccountData
+  yang belum terjual (is_sold = false).
+
+- File upload (gambar produk, bukti QRIS, logo) disimpan di storage/app/public.
+  Pastikan symbolic link aktif: php artisan storage:link
+
+- Queue worker harus dijalankan untuk memproses notifikasi email:
+  php artisan queue:work
+
+================================================================================
+ 10. LISENSI
+================================================================================
+
+Project ini menggunakan framework Laravel yang berlisensi MIT.
+
+================================================================================

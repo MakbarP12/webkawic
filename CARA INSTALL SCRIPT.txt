@@ -1,0 +1,479 @@
+================================================================================
+                     CARA INSTALL SCRIPT
+                   WebAkunKucur / Peblet Pay
+              Marketplace Akun Game Premium - Laravel 12
+================================================================================
+
+================================================================================
+ PERSYARATAN SISTEM (REQUIREMENTS)
+================================================================================
+
+- PHP 8.2 atau lebih baru
+- Composer 2.x
+- Node.js 18+ dan NPM
+- MySQL 5.7+ / MariaDB 10.3+
+- Git (opsional)
+- Web Server: Apache / Nginx / Laravel Serve (development)
+
+Ekstensi PHP yang dibutuhkan:
+- BCMath, Ctype, Fileinfo, JSON, Mbstring, OpenSSL,
+  PDO, PDO_MySQL, Tokenizer, XML, cURL, GD/Imagick
+
+================================================================================
+ LANGKAH INSTALASI (LOKAL / DEVELOPMENT)
+================================================================================
+
+LANGKAH 1: DOWNLOAD / CLONE PROJECT
+-------------------------------------
+
+Salin semua file project ke folder tujuan, contoh:
+
+  C:\laragon\www\webakunkucur
+  atau
+  /var/www/webakunkucur
+
+
+LANGKAH 2: INSTALL DEPENDENCY PHP (COMPOSER)
+----------------------------------------------
+
+Buka terminal/CMD, masuk ke folder project:
+
+  cd webakunkucur
+  composer install
+
+Tunggu sampai selesai. Jika ada error memory, jalankan:
+
+  php -d memory_limit=-1 /usr/local/bin/composer install
+
+
+LANGKAH 3: INSTALL DEPENDENCY JAVASCRIPT (NPM)
+-------------------------------------------------
+
+  npm install
+
+
+LANGKAH 4: KONFIGURASI ENVIRONMENT (.env)
+--------------------------------------------
+
+Salin file .env.example menjadi .env:
+
+  cp .env.example .env           (Linux/Mac)
+  copy .env.example .env         (Windows)
+
+Jika tidak ada .env.example, buat file .env dan isi seperti berikut:
+
+  APP_NAME="Peblet Pay"
+  APP_ENV=local
+  APP_KEY=
+  APP_DEBUG=true
+  APP_URL=http://localhost:8000
+
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=webakunkucur
+  DB_USERNAME=root
+  DB_PASSWORD=
+
+  SESSION_DRIVER=database
+  QUEUE_CONNECTION=database
+  CACHE_STORE=database
+
+  MAIL_MAILER=smtp
+  MAIL_HOST=smtp.gmail.com
+  MAIL_PORT=587
+  MAIL_USERNAME=emailkamu@gmail.com
+  MAIL_PASSWORD=your_app_password
+  MAIL_ENCRYPTION=tls
+
+  TRIPAY_API_KEY=your_tripay_api_key
+  TRIPAY_PRIVATE_KEY=your_tripay_private_key
+  TRIPAY_MERCHANT_CODE=your_merchant_code
+  TRIPAY_IS_PRODUCTION=false
+
+CATATAN: Untuk Gmail, gunakan "App Password" bukan password biasa.
+         Buat di: https://myaccount.google.com/apppasswords
+
+
+LANGKAH 5: GENERATE APP KEY
+------------------------------
+
+  php artisan key:generate
+
+
+LANGKAH 6: BUAT DATABASE
+----------------------------
+
+Buka phpMyAdmin / MySQL CLI, lalu buat database:
+
+  CREATE DATABASE webakunkucur;
+
+Pastikan nama database sesuai dengan DB_DATABASE di file .env.
+
+
+LANGKAH 7: JALANKAN MIGRATION
+---------------------------------
+
+  php artisan migrate
+
+Ini akan membuat semua tabel yang dibutuhkan:
+- users, products, categories, account_data, product_images
+- transactions, vouchers, voucher_usages
+- web_configs, banners, messages, whatsapp_logs
+- api_tokens, vendor_products, payment_mutations, sync_logs
+- jobs, notifications, cache, sessions
+
+
+LANGKAH 8: BUAT SYMBOLIC LINK STORAGE
+-----------------------------------------
+
+  php artisan storage:link
+
+Ini akan membuat link public/storage → storage/app/public
+supaya file upload (gambar, logo) bisa diakses dari browser.
+
+
+LANGKAH 9: BUAT AKUN ADMIN
+-------------------------------
+
+  php artisan admin:create
+
+Ikuti instruksi:
+  - Masukkan email admin (contoh: admin@pebletpay.com)
+  - Masukkan password
+  - Masukkan nama admin
+
+Atau langsung dengan parameter:
+
+  php artisan admin:create --name="Admin" --email="admin@admin.com" --password="password123"
+
+
+LANGKAH 10: BUILD ASSET FRONTEND
+------------------------------------
+
+Untuk development (auto-reload):
+  npm run dev
+
+Untuk production (minified):
+  npm run build
+
+
+LANGKAH 11: JALANKAN SERVER
+-------------------------------
+
+Opsi A - Jalankan semua sekaligus (recommended):
+  composer dev
+
+  Ini akan menjalankan:
+  - php artisan serve        (web server di port 8000)
+  - php artisan queue:listen (queue worker untuk notifikasi)
+  - npm run dev              (Vite dev server)
+
+Opsi B - Jalankan terpisah di 3 terminal:
+  Terminal 1: php artisan serve
+  Terminal 2: php artisan queue:work
+  Terminal 3: npm run dev
+
+
+LANGKAH 12: AKSES WEBSITE
+-----------------------------
+
+  Website:     http://localhost:8000
+  Admin Panel: http://localhost:8000/admin/dashboard
+               (login dengan akun admin yang dibuat di Langkah 9)
+
+
+================================================================================
+ INSTALASI DI SERVER PRODUCTION (VPS / HOSTING)
+================================================================================
+
+LANGKAH 1: UPLOAD FILE
+-------------------------
+
+Upload semua file ke server via Git atau FTP:
+
+  git clone <repo-url> /var/www/webakunkucur
+  cd /var/www/webakunkucur
+
+
+LANGKAH 2: INSTALL DEPENDENCIES
+----------------------------------
+
+  composer install --optimize-autoloader --no-dev
+  npm install
+  npm run build
+
+
+LANGKAH 3: KONFIGURASI .ENV
+-------------------------------
+
+  cp .env.example .env
+  nano .env
+
+Ubah setting berikut:
+
+  APP_ENV=production
+  APP_DEBUG=false
+  APP_URL=https://domainanda.com
+
+  DB_DATABASE=nama_database_production
+  DB_USERNAME=user_database
+  DB_PASSWORD=password_database
+
+  TRIPAY_IS_PRODUCTION=true
+  TRIPAY_API_KEY=api_key_production
+  TRIPAY_PRIVATE_KEY=private_key_production
+  TRIPAY_MERCHANT_CODE=merchant_code_production
+
+Simpan dan keluar (Ctrl+X, Y, Enter).
+
+
+LANGKAH 4: SETUP DATABASE & KEY
+-----------------------------------
+
+  php artisan key:generate
+  php artisan migrate --force
+  php artisan storage:link
+  php artisan admin:create
+
+
+LANGKAH 5: OPTIMASI PRODUCTION
+----------------------------------
+
+  php artisan optimize
+  php artisan view:cache
+  php artisan route:cache
+  php artisan config:cache
+
+
+LANGKAH 6: SET PERMISSION (Linux)
+-------------------------------------
+
+  sudo chown -R www-data:www-data /var/www/webakunkucur
+  sudo chmod -R 755 /var/www/webakunkucur
+  sudo chmod -R 775 /var/www/webakunkucur/storage
+  sudo chmod -R 775 /var/www/webakunkucur/bootstrap/cache
+
+
+LANGKAH 7: KONFIGURASI NGINX
+---------------------------------
+
+Buat file konfigurasi:
+
+  sudo nano /etc/nginx/sites-available/webakunkucur
+
+Isi:
+
+  server {
+      listen 80;
+      server_name domainanda.com www.domainanda.com;
+      root /var/www/webakunkucur/public;
+
+      add_header X-Frame-Options "SAMEORIGIN";
+      add_header X-Content-Type-Options "nosniff";
+
+      index index.php;
+      charset utf-8;
+
+      location / {
+          try_files $uri $uri/ /index.php?$query_string;
+      }
+
+      location = /favicon.ico { access_log off; log_not_found off; }
+      location = /robots.txt  { access_log off; log_not_found off; }
+
+      error_page 404 /index.php;
+
+      location ~ \.php$ {
+          fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+          fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+          include fastcgi_params;
+          fastcgi_hide_header X-Powered-By;
+      }
+
+      location ~ /\.(?!well-known).* {
+          deny all;
+      }
+  }
+
+Aktifkan site:
+
+  sudo ln -s /etc/nginx/sites-available/webakunkucur /etc/nginx/sites-enabled/
+  sudo nginx -t
+  sudo systemctl reload nginx
+
+
+LANGKAH 8: SETUP QUEUE WORKER (Supervisor)
+---------------------------------------------
+
+Install supervisor:
+  sudo apt install supervisor
+
+Buat config:
+  sudo nano /etc/supervisor/conf.d/webakunkucur-worker.conf
+
+Isi:
+
+  [program:webakunkucur-worker]
+  process_name=%(program_name)s_%(process_num)02d
+  command=php /var/www/webakunkucur/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+  autostart=true
+  autorestart=true
+  stopasgroup=true
+  killasgroup=true
+  user=www-data
+  numprocs=1
+  redirect_stderr=true
+  stdout_logfile=/var/www/webakunkucur/storage/logs/worker.log
+  stopwaitsecs=3600
+
+Aktifkan:
+  sudo supervisorctl reread
+  sudo supervisorctl update
+  sudo supervisorctl start webakunkucur-worker:*
+
+
+LANGKAH 9: INSTALL SSL (HTTPS)
+----------------------------------
+
+  sudo apt install certbot python3-certbot-nginx
+  sudo certbot --nginx -d domainanda.com -d www.domainanda.com
+
+SSL akan auto-renew.
+
+
+LANGKAH 10: SETUP WEBHOOK URL
+---------------------------------
+
+Di panel Tripay, set callback URL ke:
+  https://domainanda.com/webhook/tripay
+
+Di panel Cashify (jika pakai QRIS static), set callback URL ke:
+  https://domainanda.com/webhook/cashify
+
+
+================================================================================
+ SETUP TRIPAY (PAYMENT GATEWAY)
+================================================================================
+
+1. Daftar di https://tripay.co.id
+2. Buat merchant baru
+3. Salin API Key, Private Key, dan Merchant Code
+4. Masukkan ke .env:
+   TRIPAY_API_KEY=xxx
+   TRIPAY_PRIVATE_KEY=xxx
+   TRIPAY_MERCHANT_CODE=xxx
+5. Set callback URL di panel Tripay:
+   https://domainanda.com/webhook/tripay
+6. Untuk production, ubah:
+   TRIPAY_IS_PRODUCTION=true
+
+
+================================================================================
+ SETUP WHATSAPP GATEWAY (OPSIONAL)
+================================================================================
+
+1. Daftar di salah satu provider:
+   - Fonnte     (https://fonnte.com)
+   - Wablas     (https://wablas.com)
+   - Woowa      (https://woowa.id)
+   - StarSender (https://starsender.online)
+
+2. Dapatkan API Key dari provider
+3. Masukkan ke .env:
+   WHATSAPP_PROVIDER=fonnte
+   WHATSAPP_API_KEY=your_api_key
+   WHATSAPP_SENDER=6281234567890
+   WA_ADMIN_PHONE=6281234567890
+   WHATSAPP_ENABLED=true
+
+4. Test koneksi di Admin Panel → WhatsApp → Test
+
+
+================================================================================
+ SETUP GOOGLE OAUTH (OPSIONAL)
+================================================================================
+
+1. Buka https://console.cloud.google.com
+2. Buat project baru
+3. APIs & Services → Credentials → Create OAuth 2.0 Client
+4. Authorized redirect URI: https://domainanda.com/auth/google/callback
+5. Salin Client ID & Client Secret ke .env:
+   GOOGLE_CLIENT_ID=xxx
+   GOOGLE_CLIENT_SECRET=xxx
+   GOOGLE_REDIRECT_URI=https://domainanda.com/auth/google/callback
+
+
+================================================================================
+ TROUBLESHOOTING (MASALAH UMUM)
+================================================================================
+
+ERROR: "SQLSTATE[42S02]: Table not found"
+→ Jalankan: php artisan migrate
+
+ERROR: "The stream or file storage/logs/laravel.log could not be opened"
+→ Jalankan: chmod -R 775 storage bootstrap/cache
+
+ERROR: "No application encryption key has been specified"
+→ Jalankan: php artisan key:generate
+
+ERROR: "Class not found"
+→ Jalankan: composer dump-autoload
+
+ERROR: "Vite manifest not found"
+→ Jalankan: npm run build
+
+ERROR: Gambar/logo tidak tampil
+→ Jalankan: php artisan storage:link
+
+ERROR: Email notifikasi tidak terkirim
+→ Pastikan MAIL_* di .env sudah benar
+→ Pastikan queue worker berjalan: php artisan queue:work
+
+ERROR: Pengiriman akun gagal
+→ Cek log: storage/logs/laravel.log
+→ Pastikan tabel 'jobs' dan 'notifications' sudah ada (php artisan migrate)
+→ Coba retry dari Admin Panel → Transaksi → Detail → Kirim Ulang Otomatis
+
+RESET CACHE (jika ada perubahan config):
+→ php artisan optimize:clear
+→ php artisan optimize
+
+
+================================================================================
+ PERINTAH BERGUNA
+================================================================================
+
+php artisan serve                  → Jalankan development server
+php artisan migrate                → Jalankan migration database
+php artisan migrate:fresh --seed   → Reset database (HATI-HATI! Semua data hilang)
+php artisan queue:work             → Jalankan queue worker (notifikasi email)
+php artisan storage:link           → Buat symbolic link storage
+php artisan admin:create           → Buat akun admin baru
+php artisan optimize               → Cache semua config (production)
+php artisan optimize:clear         → Hapus semua cache
+php artisan route:list             → Lihat daftar semua route
+php artisan view:cache             → Compile semua Blade template
+php artisan view:clear             → Hapus compiled views
+composer dev                       → Jalankan server + queue + vite sekaligus
+npm run build                      → Build asset untuk production
+npm run dev                        → Jalankan Vite development server
+
+
+================================================================================
+ SELESAI!
+================================================================================
+
+Website kamu sekarang siap digunakan.
+
+Login Admin: http://domainanda.com/admin/dashboard
+Halaman Utama: http://domainanda.com
+
+Setelah login admin, langkah selanjutnya:
+1. Buka Pengaturan Website → Atur nama, logo, warna tema
+2. Buat Kategori produk (contoh: Free Fire, Mobile Legends, dll)
+3. Buat Produk → isi judul, harga, deskripsi, gambar, dan data akun
+4. Produk akan otomatis tampil di homepage
+5. User bisa register, beli produk, dan terima akun otomatis
+
+================================================================================
